@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Orders</title>
+
+  <!-- ✅ Bootstrap CSS -->
+  <link href="../bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- ✅ Bootstrap Icons -->
+    <link rel="stylesheet" href="../fontawesome-free-7.1.0-web/fontawesome-free-7.1.0-web/css/all.min.css" /> 
+  <link rel="stylesheet" href="css/view_order.css" />
+</head>
+
+<body>
+  <!-- ✅ Header Section -->
+  <div class="header bg-orange shadow-sm">
+    <div class="d-flex align-items-center p-3">
+      <button id="backbtn" class="btn btn-link text-dark">
+       <i class="fa-solid fa-arrow-left fa-lg"></i>
+      </button>
+      <h5 class="mb-0 fw-bold">View Orders</h5>
+    </div>
+  </div>
+
+  <!-- ✅ Main Content -->
+  <main class="container mt-3 mb-5">
+    <div id="orderList"></div>
+  </main>
+
+  <!-- 🗑 Delete Reason Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Reason for Deletion</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <textarea id="deleteReason" class="form-control" rows="3" placeholder="Enter reason..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✏️ Edit Order Modal -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Order</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editForm">
+            <div class="mb-3">
+              <label class="form-label">Order Number</label>
+              <input type="text" class="form-control" id="editOrderId" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Consigner</label>
+              <input type="text" class="form-control" id="editConsigner" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-control" id="editDate" required>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Bootstrap JS -->
+  <script src="../bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // 🔙 Back button
+    document.getElementById('backbtn').addEventListener('click', function() {
+      window.location.href = 'index.html';
+    });
+
+
+    function goToViewPage() {
+        window.location.href = "view.html"; // ✅ Redirects to view.html
+    }
+
+
+    // Sample data
+    const orders = [
+      { id: "ORD00123", consignee: "John Doe", consigner: "Alice", date: "12-10-2025", status: "Pending" },
+      { id: "ORD00124", consignee: "Jane Smith", consigner: "Bob", date: "13-102025", status: "Delivered" },
+      { id: "ORD00125", consignee: "Carlos Vega", consigner: "Mia", date: "14-10-2025", status: "In Transit" },
+    ];
+
+    const orderList = document.getElementById("orderList");
+    const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
+    const editModal = new bootstrap.Modal(document.getElementById("editModal"));
+
+    let orderToDelete = null;
+    let orderToEdit = null;
+
+    function getStatusClass(status) {
+      switch (status.toLowerCase()) {
+        case "in transit": return "badge bg-info";
+        case "delivered": return "badge bg-success";
+        case "pending": return "badge bg-warning text-dark";
+        case "processing": return "badge bg-primary";
+        default: return "badge bg-secondary";
+      }
+    }
+
+    // 🧱 Render orders
+    function renderOrders() {
+      orderList.innerHTML = "";
+      orders.forEach((order, index) => {
+        const statusClass = getStatusClass(order.status);
+
+        const card = document.createElement("div");
+        card.className = "card shadow-sm mb-3";
+        card.innerHTML = `
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="mb-0">Order No: <strong>#${order.id}</strong></h6>
+              <span class="${statusClass}">${order.status}</span>
+            </div>
+
+            <p class="mb-1"><strong>Consignee:</strong> ${order.consignee}</p>
+            <p class="mb-1"><strong>Consigner:</strong> ${order.consigner}</p>
+
+          
+             <button class="btn btn-primary btn-view" onclick="goToViewPage()">
+             <i class="fa-solid fa-eye"></i>
+               </button>
+ 
+
+              <button class="btn btn-primary btn-sm btn-edit" data-index="${index}">
+               <i class="fa-solid fa-pencil"></i>
+              </button>
+
+              <button class="btn btn-danger btn-sm btn-delete" data-index="${index}">
+                <i class="fa-solid fa-trash"></i>              </button>
+            </div>
+
+            <div class="text-muted small mt-2">
+              <i class="bi bi-calendar me-1"></i> ${order.date}
+            </div>
+          </div>
+        `;
+        orderList.appendChild(card);
+      });
+
+      // 🗑 Delete
+      document.querySelectorAll(".btn-delete").forEach(btn => {
+        btn.addEventListener("click", e => {
+          orderToDelete = e.target.closest("button").dataset.index;
+          document.getElementById("deleteReason").value = "";
+          deleteModal.show();
+        });
+      });
+
+      // ✏️ Edit
+      document.querySelectorAll(".btn-edit").forEach(btn => {
+        btn.addEventListener("click", e => {
+          orderToEdit = e.target.closest("button").dataset.index;
+          const order = orders[orderToEdit];
+          document.getElementById("editOrderId").value = order.id;
+          document.getElementById("editConsigner").value = order.consigner;
+          document.getElementById("editDate").value = order.date;
+          editModal.show();
+        });
+      });
+    }
+
+    // ✅ Confirm delete
+    document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+      const reason = document.getElementById("deleteReason").value.trim();
+      if (!reason) return alert("Please provide a reason.");
+
+      orders.splice(orderToDelete, 1);
+      renderOrders();
+      deleteModal.hide();
+      alert("Order deleted. Reason: " + reason);
+    });
+
+    // ✅ Save edit
+    document.getElementById("saveEditBtn").addEventListener("click", () => {
+      const newId = document.getElementById("editOrderId").value.trim();
+      const newConsigner = document.getElementById("editConsigner").value.trim();
+      const newDate = document.getElementById("editDate").value;
+
+      if (!newId || !newConsigner || !newDate) {
+        return alert("All fields required.");
+      }
+
+      orders[orderToEdit].id = newId;
+      orders[orderToEdit].consigner = newConsigner;
+      orders[orderToEdit].date = newDate;
+
+      renderOrders();
+      editModal.hide();
+    });
+
+    // ✅ Initial render
+    renderOrders();
+  </script>
+</body>
+</html>

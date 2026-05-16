@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consignee & Order Details</title>
+
+<link href="../bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="../fontawesome-free-7.1.0-web/fontawesome-free-7.1.0-web/ " />
+<link rel="stylesheet" href="css/consignee.css">
+
+
+</head>
+<body>
+
+<div class="container-fluid p-0">
+  <header class="app-header mb-3">
+    <div class="container">
+      <div class="d-flex align-items-center">
+        <i class="fas fa-arrow-left fa-lg me-3" id="backButton" style="cursor: pointer;"></i>
+        <h5 class="mb-0 fw-bold">Consignee Details</h5>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="mb-5">
+      <div class="content-card">
+        <form id="consigneeForm" novalidate>
+
+          <!-- Inputs -->
+          <div class="input-group">
+            <i class="fas fa-building input-group-text-custom"></i>
+            <input type="text" class="form-control custom-input" placeholder="Company Name" id="companyName" required>
+            <div class="error-msg" id="error-companyName"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-city input-group-text-custom"></i>
+            <input type="text" class="form-control custom-input" placeholder="City" id="city" required>
+            <div class="error-msg" id="error-city"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-route input-group-text-custom"></i>
+            <input type="text" class="form-control custom-input" placeholder="Route" id="route" required>
+            <div class="error-msg" id="error-route"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-map-marker-alt input-group-text-custom"></i>
+            <input type="text" class="form-control custom-input" placeholder="Address" id="address" required>
+            <div class="error-msg" id="error-address"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-phone input-group-text-custom"></i>
+            <input type="tel" class="form-control custom-input" placeholder="Phone Number" id="phone" required>
+            <div class="error-msg" id="error-phone"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-calendar-alt input-group-text-custom"></i>
+            <input type="date" class="form-control custom-input" id="date" required>
+            <div class="error-msg" id="error-date"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-sticky-note input-group-text-custom"></i>
+            <input type="text" class="form-control custom-input" placeholder="Notes" id="notes" required>
+            <div class="error-msg" id="error-notes"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-box input-group-text-custom"></i>
+            <input type="text" class="form-control custom-input" placeholder="Enter Box Size" id="boxSize" required>
+            <div class="error-msg" id="error-boxSize"></div>
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-tag input-group-text-custom"></i>
+            <input type="number" class="form-control custom-input" placeholder="Enter Price" id="price" required>
+            <div class="error-msg" id="error-price"></div>
+          </div>
+
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fixed-footer">
+    <div class="container">
+      <div class="row gx-3">
+        <div class="col-6">
+          <button type="button" class="btn btn-save w-100" id="saveButton">Save</button>
+        </div>
+        <div class="col-6">
+          <button type="button" class="btn btn-next w-100" id="nextButton">Next</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="../bootstrap-5.3.8-dist/bootstrap-5.3.8-dist/js/bootstrap.min.js"></script>
+<script>
+   document.getElementById('backButton').addEventListener('click', function() {
+      window.location.href = 'new_order.html';
+    });
+
+document.addEventListener("DOMContentLoaded", function () {
+  const logFields = ["companyName","city","route","address","phone","date","notes","boxSize","price"];
+  const fieldNames = {
+    companyName: "Company Name",
+    city: "City",
+    route: "Route",
+    address: "Address",
+    phone: "Phone Number",
+    date: "Date",
+    notes: "Notes",
+    boxSize: "Box Size",
+    price: "Price"
+  };
+
+  const phoneField = document.getElementById("phone");
+  phoneField.addEventListener('input', () => {
+    phoneField.value = phoneField.value.replace(/\D/g, '').slice(0,10);
+  });
+
+  function validateForm() {
+    let allValid = true;
+    logFields.forEach(id => {
+      const input = document.getElementById(id);
+      const errorDiv = document.getElementById(`error-${id}`);
+      errorDiv.style.display = "none"; // hide initially
+      input.classList.remove("is-invalid");
+
+      if(input.value.trim() === "" || input.value===null){
+        errorDiv.textContent = `${fieldNames[id]} is required`;
+        errorDiv.style.display = "block"; // show below input
+        input.classList.add("is-invalid");
+        allValid = false;
+      }
+
+      if(id === "price" && input.value.trim() !== "" && parseFloat(input.value) <= 0){
+        errorDiv.textContent = "Price must be greater than zero";
+        errorDiv.style.display = "block";
+        input.classList.add("is-invalid");
+        allValid = false;
+      }
+    });
+    return allValid;
+  }
+
+  document.getElementById("saveButton").addEventListener("click", () => {
+    if(validateForm()) alert("Form is valid. Saving data...");
+  });
+
+  document.getElementById("nextButton").addEventListener("click", () => {
+    if(validateForm()) alert("Form is valid. Proceeding to next step...");
+  });
+});
+</script>
+</body>
+</html>
